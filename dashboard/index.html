@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt &amp; Invoice Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="#D4A27F"/>
+                        <path d="M8 12h16M8 16h12M8 20h14M22 10l2 2-2 2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div>
+                        <h1>ReceiptVault</h1>
+                        <span class="subtitle">Business Expense Tracker</span>
+                    </div>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="nav-link active" data-page="dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                    Dashboard
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="upload">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Upload &amp; Scan
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="receipts">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    All Receipts
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="invoices">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    Invoices
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="email-scraper">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    Email Scraper
+                </a></li>
+                <li><a href="#" class="nav-link" data-page="export">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Export
+                </a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="storage-info">
+                    <div class="storage-label">
+                        <span>Local Storage</span>
+                        <span id="storage-count">0 items</span>
+                    </div>
+                    <div class="storage-bar">
+                        <div class="storage-fill" id="storage-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="search-container">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="global-search" placeholder="Search receipts, invoices, vendors...">
+                </div>
+                <div class="top-bar-actions">
+                    <button class="btn btn-ghost" id="btn-load-sample" title="Load sample data">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-6.219-8.56"/><polyline points="21 3 21 9 15 9"/></svg>
+                        Load Sample Data
+                    </button>
+                    <button class="btn btn-primary" id="btn-quick-upload">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Quick Upload
+                    </button>
+                </div>
+            </header>
+
+            <!-- Pages -->
+            <div class="page-container">
+                <!-- Dashboard Page -->
+                <section id="page-dashboard" class="page active">
+                    <div class="page-header">
+                        <h2>Dashboard</h2>
+                        <div class="date-filter">
+                            <select id="dashboard-period">
+                                <option value="7">Last 7 Days</option>
+                                <option value="30" selected>Last 30 Days</option>
+                                <option value="90">Last 90 Days</option>
+                                <option value="365">Last Year</option>
+                                <option value="all">All Time</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #D4A27F22; color: #D4A27F;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Total Spending</span>
+                                <span class="stat-value" id="stat-total-spending">$0.00</span>
+                                <span class="stat-change positive" id="stat-spending-change">--</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #6B8AE022; color: #6B8AE0;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Total Receipts</span>
+                                <span class="stat-value" id="stat-total-receipts">0</span>
+                                <span class="stat-change" id="stat-receipts-change">--</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #E0976B22; color: #E0976B;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Pending Invoices</span>
+                                <span class="stat-value" id="stat-pending-invoices">0</span>
+                                <span class="stat-change" id="stat-pending-amount">$0.00 due</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #7BC08C22; color: #7BC08C;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-label">Avg. per Transaction</span>
+                                <span class="stat-value" id="stat-avg-transaction">$0.00</span>
+                                <span class="stat-change" id="stat-avg-change">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row 1 -->
+                    <div class="charts-grid">
+                        <div class="chart-card large">
+                            <div class="chart-header">
+                                <h3>Spending Over Time</h3>
+                                <div class="chart-controls">
+                                    <button class="chart-toggle active" data-chart-type="line">Line</button>
+                                    <button class="chart-toggle" data-chart-type="bar">Bar</button>
+                                </div>
+                            </div>
+                            <div class="chart-body">
+                                <canvas id="chart-spending-time"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Spending by Category</h3>
+                            </div>
+                            <div class="chart-body">
+                                <canvas id="chart-category"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row 2 -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Top Vendors</h3>
+                            </div>
+                            <div class="chart-body">
+                                <canvas id="chart-vendors"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Monthly Comparison</h3>
+                            </div>
+                            <div class="chart-body">
+                                <canvas id="chart-monthly"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="recent-activity">
+                        <div class="chart-header">
+                            <h3>Recent Activity</h3>
+                            <a href="#" class="link" data-page="receipts">View All</a>
+                        </div>
+                        <div class="activity-list" id="recent-activity-list">
+                            <div class="empty-state small">No recent activity</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Upload Page -->
+                <section id="page-upload" class="page">
+                    <div class="page-header">
+                        <h2>Upload &amp; Scan</h2>
+                    </div>
+
+                    <div class="upload-grid">
+                        <!-- Drop Zone -->
+                        <div class="upload-zone" id="drop-zone">
+                            <div class="upload-zone-content">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#D4A27F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <h3>Drop receipts &amp; invoices here</h3>
+                                <p>Supports images (JPG, PNG), PDFs, and text files</p>
+                                <button class="btn btn-primary" id="btn-browse-files">Browse Files</button>
+                                <input type="file" id="file-input" multiple accept="image/*,.pdf,.txt,.csv" hidden>
+                            </div>
+                        </div>
+
+                        <!-- Manual Entry -->
+                        <div class="manual-entry card">
+                            <h3>Manual Entry</h3>
+                            <form id="manual-entry-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Type</label>
+                                        <select id="entry-type" required>
+                                            <option value="receipt">Receipt</option>
+                                            <option value="invoice">Invoice</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Date</label>
+                                        <input type="date" id="entry-date" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Vendor / Company</label>
+                                    <input type="text" id="entry-vendor" placeholder="e.g. Amazon, Staples" required>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Amount ($)</label>
+                                        <input type="number" id="entry-amount" step="0.01" min="0" placeholder="0.00" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Category</label>
+                                        <select id="entry-category" required>
+                                            <option value="office-supplies">Office Supplies</option>
+                                            <option value="software">Software & SaaS</option>
+                                            <option value="travel">Travel</option>
+                                            <option value="meals">Meals & Entertainment</option>
+                                            <option value="equipment">Equipment</option>
+                                            <option value="marketing">Marketing</option>
+                                            <option value="utilities">Utilities</option>
+                                            <option value="professional-services">Professional Services</option>
+                                            <option value="shipping">Shipping</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Description / Notes</label>
+                                    <textarea id="entry-description" rows="2" placeholder="Optional notes..."></textarea>
+                                </div>
+                                <div class="form-row" id="invoice-fields" style="display:none;">
+                                    <div class="form-group">
+                                        <label>Invoice #</label>
+                                        <input type="text" id="entry-invoice-num" placeholder="INV-001">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Due Date</label>
+                                        <input type="date" id="entry-due-date">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Status</label>
+                                        <select id="entry-status">
+                                            <option value="pending">Pending</option>
+                                            <option value="paid">Paid</option>
+                                            <option value="overdue">Overdue</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary full-width">Add Entry</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Scan Queue -->
+                    <div class="scan-queue card" id="scan-queue" style="display:none;">
+                        <div class="chart-header">
+                            <h3>Scan Queue</h3>
+                            <button class="btn btn-sm btn-ghost" id="btn-process-all">Process All</button>
+                        </div>
+                        <div id="scan-queue-list"></div>
+                    </div>
+                </section>
+
+                <!-- Receipts Page -->
+                <section id="page-receipts" class="page">
+                    <div class="page-header">
+                        <h2>All Receipts</h2>
+                        <div class="page-actions">
+                            <select id="receipt-filter-category" class="filter-select">
+                                <option value="all">All Categories</option>
+                                <option value="office-supplies">Office Supplies</option>
+                                <option value="software">Software & SaaS</option>
+                                <option value="travel">Travel</option>
+                                <option value="meals">Meals & Entertainment</option>
+                                <option value="equipment">Equipment</option>
+                                <option value="marketing">Marketing</option>
+                                <option value="utilities">Utilities</option>
+                                <option value="professional-services">Professional Services</option>
+                                <option value="shipping">Shipping</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <select id="receipt-sort" class="filter-select">
+                                <option value="date-desc">Newest First</option>
+                                <option value="date-asc">Oldest First</option>
+                                <option value="amount-desc">Highest Amount</option>
+                                <option value="amount-asc">Lowest Amount</option>
+                                <option value="vendor-asc">Vendor A-Z</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="receipts-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-receipts"></th>
+                                    <th>Date</th>
+                                    <th>Vendor</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Source</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="receipts-tbody"></tbody>
+                        </table>
+                        <div class="empty-state" id="receipts-empty">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <p>No receipts yet. Upload or add one to get started.</p>
+                        </div>
+                    </div>
+                    <div class="table-footer">
+                        <span id="receipts-count">0 receipts</span>
+                        <span id="receipts-total">Total: $0.00</span>
+                    </div>
+                </section>
+
+                <!-- Invoices Page -->
+                <section id="page-invoices" class="page">
+                    <div class="page-header">
+                        <h2>Invoices</h2>
+                        <div class="page-actions">
+                            <select id="invoice-filter-status" class="filter-select">
+                                <option value="all">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="paid">Paid</option>
+                                <option value="overdue">Overdue</option>
+                            </select>
+                            <select id="invoice-sort" class="filter-select">
+                                <option value="due-date-asc">Due Date (Soonest)</option>
+                                <option value="due-date-desc">Due Date (Latest)</option>
+                                <option value="amount-desc">Highest Amount</option>
+                                <option value="amount-asc">Lowest Amount</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="invoice-cards" id="invoice-cards"></div>
+                    <div class="empty-state" id="invoices-empty">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                        <p>No invoices yet. Add one from the Upload page.</p>
+                    </div>
+                </section>
+
+                <!-- Email Scraper Page -->
+                <section id="page-email-scraper" class="page">
+                    <div class="page-header">
+                        <h2>Email Scraper</h2>
+                    </div>
+                    <div class="email-scraper-grid">
+                        <div class="card email-connect-card">
+                            <div class="email-provider-icon">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4A27F" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            </div>
+                            <h3>Connect Email Account</h3>
+                            <p>Automatically scan your inbox for receipts and invoices from known vendors.</p>
+                            <div class="form-group">
+                                <label>Email Provider</label>
+                                <select id="email-provider">
+                                    <option value="gmail">Gmail</option>
+                                    <option value="outlook">Outlook / Office 365</option>
+                                    <option value="imap">Custom IMAP</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" id="email-address" placeholder="you@company.com">
+                            </div>
+                            <button class="btn btn-primary full-width" id="btn-connect-email">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                                Simulate Connection
+                            </button>
+                        </div>
+                        <div class="card">
+                            <h3>Scraper Settings</h3>
+                            <div class="setting-row">
+                                <div>
+                                    <strong>Auto-categorize</strong>
+                                    <p class="setting-desc">Automatically assign categories based on vendor</p>
+                                </div>
+                                <label class="toggle">
+                                    <input type="checkbox" id="setting-auto-cat" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <div>
+                                    <strong>Duplicate Detection</strong>
+                                    <p class="setting-desc">Skip receipts that already exist</p>
+                                </div>
+                                <label class="toggle">
+                                    <input type="checkbox" id="setting-dedup" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <div>
+                                    <strong>Vendor Keywords</strong>
+                                    <p class="setting-desc">Comma-separated list of vendor names to look for</p>
+                                </div>
+                            </div>
+                            <textarea id="vendor-keywords" rows="3" class="full-width" placeholder="amazon, google, microsoft, adobe, slack, zoom, uber, lyft...">amazon, google, microsoft, adobe, slack, zoom, uber, lyft, dropbox, github, aws, stripe, mailchimp, hubspot</textarea>
+                        </div>
+                    </div>
+                    <div class="card" id="email-results" style="display:none;">
+                        <div class="chart-header">
+                            <h3>Scraped Results</h3>
+                            <button class="btn btn-sm btn-primary" id="btn-import-all">Import All</button>
+                        </div>
+                        <div id="email-results-list"></div>
+                    </div>
+                </section>
+
+                <!-- Export Page -->
+                <section id="page-export" class="page">
+                    <div class="page-header">
+                        <h2>Export Data</h2>
+                    </div>
+                    <div class="export-grid">
+                        <div class="export-card card" id="export-zip">
+                            <div class="export-icon">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D4A27F" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            </div>
+                            <h3>ZIP Package</h3>
+                            <p>Download all receipts and invoices as a structured ZIP file with CSV summary.</p>
+                            <div class="export-options">
+                                <label><input type="checkbox" checked id="exp-include-csv"> Include CSV summary</label>
+                                <label><input type="checkbox" checked id="exp-include-json"> Include JSON data</label>
+                                <label><input type="checkbox" checked id="exp-include-receipts"> Include receipt files</label>
+                                <label><input type="checkbox" checked id="exp-include-invoices"> Include invoice data</label>
+                            </div>
+                            <button class="btn btn-primary full-width" id="btn-export-zip">
+                                Download ZIP
+                            </button>
+                        </div>
+                        <div class="export-card card" id="export-csv">
+                            <div class="export-icon">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#6B8AE0" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            </div>
+                            <h3>CSV Export</h3>
+                            <p>Export all data as a CSV spreadsheet compatible with Excel and Google Sheets.</p>
+                            <button class="btn btn-secondary full-width" id="btn-export-csv">
+                                Download CSV
+                            </button>
+                        </div>
+                        <div class="export-card card" id="export-json">
+                            <div class="export-icon">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#7BC08C" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            </div>
+                            <h3>JSON Export</h3>
+                            <p>Export raw JSON data for programmatic access or importing into other tools.</p>
+                            <button class="btn btn-secondary full-width" id="btn-export-json">
+                                Download JSON
+                            </button>
+                        </div>
+                        <div class="export-card card">
+                            <div class="export-icon">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#E0976B" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                            </div>
+                            <h3>Summary Report</h3>
+                            <p>Generate a detailed spending report with category breakdowns and trends.</p>
+                            <button class="btn btn-secondary full-width" id="btn-export-report">
+                                Generate Report
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card" id="export-preview" style="display:none;">
+                        <div class="chart-header">
+                            <h3>Export Preview</h3>
+                            <button class="btn btn-sm btn-ghost" id="btn-close-preview">Close</button>
+                        </div>
+                        <pre id="export-preview-content" class="code-preview"></pre>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Details</h3>
+                <button class="btn btn-ghost btn-sm modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer" id="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
