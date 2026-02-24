@@ -1,0 +1,91 @@
+<!--
+  ═══════════════════════════════════════════════════════════════
+  NPIQ Chat — rev-grow.org Integration
+  ═══════════════════════════════════════════════════════════════
+
+  Drop this snippet into your rev-grow.org site to add the
+  floating NPIQ AI assistant widget.
+
+  SETUP:
+  1. Replace YOUR_SUPABASE_URL with your Supabase project URL
+  2. Replace YOUR_ANON_KEY with your Supabase anon key
+  3. Paste this entire block before </body> in your main template
+
+  OPTIONS:
+  - data-context: "finance" | "clinical" | "biomarkers" | "general"
+  - data-position: "bottom-right" | "bottom-left" | "top-right" | "top-left"
+  - data-theme: "light" | "dark" | "auto"
+  - data-title: Custom widget title
+  - data-mock: "true" to use mock responses (no API needed)
+  ═══════════════════════════════════════════════════════════════
+-->
+
+<!-- NPIQ Chat Widget — rev-grow.org -->
+<!-- Paste before </body> -->
+<script
+  src="https://your-cdn.com/npiq-chat-widget.js"
+  data-supabase-url="https://YOUR_PROJECT.supabase.co"
+  data-supabase-anon-key="YOUR_ANON_KEY"
+  data-context="general"
+  data-position="bottom-right"
+  data-theme="auto"
+  data-title="Rev-Grow Assistant"
+  data-greeting="Hi! I'm your Rev-Grow assistant. I can help with revenue growth strategies, financial analytics, and platform navigation. What would you like to know?"
+  data-placeholder="Ask about revenue growth, analytics..."
+></script>
+
+<!--
+  ═══════════════════════════════════════════════════════════════
+  Advanced: Control the widget programmatically
+  ═══════════════════════════════════════════════════════════════
+-->
+<script>
+// Example: Open chat when user clicks a help button
+document.addEventListener('DOMContentLoaded', function() {
+  // Auto-open on specific pages
+  if (window.location.pathname.includes('/help') ||
+      window.location.pathname.includes('/support')) {
+    setTimeout(function() {
+      if (window.NPIQChat) window.NPIQChat.open();
+    }, 2000);
+  }
+
+  // Wire up any existing "Get Help" buttons
+  var helpBtns = document.querySelectorAll('[data-action="open-chat"]');
+  helpBtns.forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (window.NPIQChat) window.NPIQChat.open();
+    });
+  });
+
+  // Send a contextual message based on the page
+  var pageContext = document.querySelector('meta[name="page-context"]');
+  if (pageContext && window.NPIQChat) {
+    window.NPIQChat.setContext(pageContext.content);
+  }
+});
+</script>
+
+<!--
+  ═══════════════════════════════════════════════════════════════
+  WordPress / CMS Integration Notes
+  ═══════════════════════════════════════════════════════════════
+
+  WordPress:
+    - Add to theme's footer.php before </body>
+    - Or use "Insert Headers and Footers" plugin
+    - Or add via Customizer > Additional Scripts
+
+  Webflow:
+    - Project Settings > Custom Code > Footer Code
+
+  Squarespace:
+    - Settings > Advanced > Code Injection > Footer
+
+  Shopify:
+    - Online Store > Themes > Edit Code > theme.liquid (before </body>)
+
+  Static site:
+    - Paste directly in your HTML template before </body>
+-->
